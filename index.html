@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A Deep Look into Sample Representativeness When Using Random Selection</title>
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #fff;
+      --muted: #fff;
+      --card: #111;
+      --border: #444;
+      --link: #8ad;
+    }
+
+    body.theme-light {
+      --bg: #fff;
+      --fg: #111;
+      --muted: #111;
+      --card: #f6f6f6;
+      --border: #ddd;
+      --link: #06c;
+    }
+
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+    header { margin-bottom: 1rem; }
+    h1 { font-size: 1.5rem; margin: 0 0 .5rem 0; }
+    h2 { font-size: 1.25rem; margin: 1.25rem 0 .5rem; }
+    h3 { font-size: 1.05rem; margin: 1rem 0 .5rem; }
+
+    a { color: var(--link); }
+
+    .skip-link { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+    .skip-link:focus { position: static; width: auto; height: auto; padding: .5rem .75rem; background: var(--card); border: 2px solid var(--border); border-radius: .5rem; display: inline-block; }
+
+    :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; padding: 1rem; margin-bottom: 1rem; }
+
+    /* Controls */
+    .controls { display: grid; gap: .75rem; grid-template-columns: 1fr; }
+    @media (min-width: 600px) { .controls { grid-template-columns: 2fr 1fr; align-items: end; } }
+
+    fieldset { border: 1px solid var(--border); border-radius: .75rem; padding: .75rem; }
+    legend { padding: 0 .25rem; }
+
+    .segmented { display: inline-flex; gap: .5rem; }
+    .segmented label { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: .5rem; background: transparent; cursor: pointer; }
+    .segmented input { appearance: none; width: 1.1rem; height: 1.1rem; border: 2px solid var(--muted); border-radius: 50%; display: inline-block; position: relative; color: var(--fg);}
+    .segmented input:checked { border-color: currentColor; }
+    .segmented input:checked::after { content: ""; position: absolute; inset: .15rem; background: currentColor; border-radius: 50%; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; }
+    button { padding: .55rem .9rem; border-radius: .6rem; border: 1px solid var(--border); background: #1a1a1a; color: var(--fg); cursor: pointer; }
+    body.theme-light button { background: #fff; }
+    button:hover { filter: brightness(1.1); }
+
+    .checkbox { display: inline-flex; align-items: center; gap: .4rem; }
+
+    .legend { font-size: .95rem; color: var(--fg); margin-top: .25rem; }
+
+    .status { margin-top: .75rem; min-height: 1.2rem; color: var(--muted); }
+
+    .charts { display: grid; gap: 1rem; }
+
+    .chart-placeholder { height: 160px; display: grid; place-items: center; color: var(--muted); border: 1px dashed var(--border); border-radius: .5rem; background: #000; }
+    body.theme-light .chart-placeholder { background: #fff; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* Primary look for the Draw Samples button only */
+  #drawBtn{
+    background: linear-gradient(to bottom, #2b6cb0, #1f4f86);  /* brighter & dimensional */
+    border-color: #2b6cb0;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+    transition: box-shadow .15s ease, transform .08s ease, filter .15s ease;
+  }
+  body.theme-light #drawBtn{
+    background: linear-gradient(to bottom, #0b72ff, #0758c9);
+    border-color: #0758c9;
+    color: #fff;
+  }
+
+  /* Hover/active/focus for better affordance & a11y */
+  #drawBtn:hover{ filter: brightness(1.05); box-shadow: 0 4px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.18); transform: translateY(-1px); }
+  #drawBtn:active{ transform: translateY(0); box-shadow: inset 0 2px 6px rgba(0,0,0,.4); }
+  #drawBtn:focus-visible{ outline: 3px solid currentColor; outline-offset: 2px; }
+
+  .table-wrap{ overflow-x:auto; }
+  #samples-table{ width:100%; border-collapse:collapse; margin-top:.6rem; }
+  #samples-table caption{
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.1rem;   /* a little larger */
+    margin-top: .5rem;   /* a touch of space above the table */
+    margin-bottom: .35rem;
+  }
+
+  #samples-table th, #samples-table td{
+    padding:.3rem .5rem;                 /* tighter rows */
+    border-top:1px solid var(--border);
+    text-align:right;
+    font-variant-numeric: tabular-nums;  /* consistent digit widths */
+    white-space:nowrap;                  /* keep columns tidy */
+  }
+
+  /* uniform left-gap for every column after the first */
+  #samples-table th + th,
+  #samples-table td + td{
+    padding-left: 1.25rem;
+  }
+
+  /* 'Source' column: keep left-aligned, add extra gap from the Skew column */
+  #samples-table td:last-child,
+  #samples-table th:last-child{
+    text-align: left;     /* keep left alignment for "Source" */
+    /* no extra padding so spacing matches the other columns */
+  }
+
+  </style>
+</head>
+<body class="theme-dark">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="container">
+    <header role="banner">
+      <h1 id="app-title">A Deep Look into Sample Representativeness When Using Random Selection</h1>
+	<p id="directions">A representative sample is expected to match the population, just on a smaller scale. Explore the use of random selection as a way of getting representative samples. What role does sample size play?<br><br> To get started, select a sample size, then click the 'Draw Samples' button. You will then see ten samples, drawn randomly from the population. A summary of the results will be provided.</p>
+    </header>
+
+    <main id="main" role="main" tabindex="-1">
+      <section class="card" aria-labelledby="controls-heading">
+        <h2 id="controls-heading">Controls</h2>
+        <div class="controls">
+          <fieldset aria-describedby="size-help">
+            <legend>Sample size</legend>
+            <div class="segmented">
+              <label><input type="radio" name="n" value="5" checked aria-describedby="size-help" /> 5</label>
+              <label><input type="radio" name="n" value="25" aria-describedby="size-help" /> 25</label>
+              <label><input type="radio" name="n" value="100" aria-describedby="size-help" /> 100</label>
+              <label><input type="radio" name="n" value="1000" aria-describedby="size-help" /> 1000</label>
+            </div>
+            <p id="size-help" class="sr-only">Choose how many students are in each random sample.</p>
+          </fieldset>
+
+          <div class="actions">
+            <button id="drawBtn" type="button" aria-describedby="draw-help" aria-controls="samples samples-table-caption status">Draw Samples</button>
+            <span id="draw-help" class="sr-only">Generates ten independent random samples at the chosen size.</span>
+
+            <label class="checkbox"><input id="themeToggle" type="checkbox" checked /> Dark Theme</label>
+
+          </div>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true">Sample size set to <em>n</em> = 5</div>
+      </section>
+
+      <section class="card" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Summary</h2>
+
+        <!-- Samples first: table with a live caption -->
+        <figure id="samples-table-figure" aria-labelledby="samples-table-caption">
+          <figcaption id="samples-table-caption" class="legend" role="status" aria-live="polite" aria-atomic="true">
+            There are no samples to summarize.
+          </figcaption>
+
+          <div class="table-wrap" id="samples-table-wrap" hidden>
+            <table id="samples-table">
+              <caption id="samples-table-title">
+                Sample distributions (sorted by sample mean; population parameters appear in the first row)
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" aria-sort="ascending"><em>M</em></th>
+                  <th scope="col"><em>SD</em></th>
+                  <th scope="col"><em>Mdn</em></th>
+                  <th scope="col"><em>IQR</em></th>
+                  <th scope="col">Skew</th>
+                  <th scope="col">Source</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+
+          </div>
+        </figure>
+      </section>
+
+      <section class="card" aria-labelledby="population-heading">
+	<div class="legend">
+	  <strong style="border-right:1px solid var(--border); padding-right:.5rem; margin-right:.75rem;">Legend:</strong>
+	  <span style="margin-right:1rem;">
+	    <span role="img" aria-label="Blue solid"
+	          style="display:inline-block;width:0.75rem;height:0.75rem;background:#8b5cf6;border:1px solid currentColor;vertical-align:middle;margin-right:0.2rem;"></span>
+	    Purple solid = Normal curve (μ=24, σ=6),
+	  </span>
+	  <span style="margin-right:1rem;">
+	    <span role="img" aria-label="Red dashed"
+	          style="display:inline-block;width:0.75rem;height:0.75rem;background:#e5534b;border:1px solid currentColor;vertical-align:middle;margin-right:0.2rem;"></span>
+	    Red dashed = Population mean (μ=24),
+	  </span>
+	  <span style="margin-right:1rem;">
+	    <span role="img" aria-label="Green solid"
+	          style="display:inline-block;width:0.75rem;height:0.75rem;background:#2aa657;border:1px solid currentColor;vertical-align:middle;margin-right:0.2rem;"></span>
+	    Green solid = Sample mean (x̄).
+	  </span>
+	</div>
+        <h2 id="population-heading">Population (<em>M</em> = 24, <em>SD</em> = 6)</h2>
+        <div class="chart-placeholder" aria-hidden="true">Population chart coming in Phase 2</div>
+        <p id="population-caption" class="legend">
+          The SWLS is a measure of college students’ overall satisfaction in life. The SWLS scores are bounded at 5 and 35. The population (<em>M</em> = 24.0, <em>SD</em> = 6.0) is approximately bell-shaped with a slight negative skew (<em>Mdn</em> = 24.0; <em>IQR</em> = 8.0; skewness = &minus;0.32).
+        </p>
+        <div class="legend" style="margin-top:.25rem">
+          <label class="checkbox">
+            <input id="showCurve" type="checkbox" aria-describedby="showNormal-help" aria-controls="popCanvas" />
+            Display Normal Curve
+          </label>
+          <span id="showNormal-help" class="sr-only">
+            Toggle the blue theoretical normal curve overlay on all charts.
+          </span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="samples-heading">
+        <h2 id="samples-heading">Samples (10, All generated at once)</h2>
+        <div id="samples" class="charts" aria-describedby="samples-desc" aria-live="polite">
+          <p id="samples-desc" class="sr-only">Each sample will display a histogram on the same axes as the population. Below each chart a text summary will report min, max, and mean.</p>
+          <!-- Placeholders for 10 samples -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      const state = {
+        n: 5,
+        theme: 'dark',
+        sampleCount: 10,
+        hasSamples: false
+      };
+
+      const body = document.body;
+      const samplesSummary = document.getElementById('samples-table-caption');
+      const status = document.getElementById('status');
+      const samplesWrap = document.getElementById('samples');
+
+      // Initialize theme
+      const themeToggle = document.getElementById('themeToggle');
+      function applyTheme() {
+        body.classList.toggle('theme-light', !themeToggle.checked);
+        body.classList.toggle('theme-dark', themeToggle.checked);
+      }
+      themeToggle.addEventListener('change', () => {
+        applyTheme();
+      });
+      applyTheme();
+
+      // Build sample placeholders
+      function buildSamplePlaceholders() {
+        samplesWrap.innerHTML = '';
+        for (let i = 1; i <= state.sampleCount; i++) {
+          const card = document.createElement('section');
+          card.className = 'card';
+          card.setAttribute('aria-labelledby', `sample-${i}-title`);
+
+          const h3 = document.createElement('h3');
+          h3.id = `sample-${i}-title`;
+          h3.textContent = `Sample ${i}`;
+
+          const placeholder = document.createElement('div');
+          placeholder.className = 'chart-placeholder';
+          placeholder.setAttribute('aria-hidden', 'true');
+          // precreate association target for future canvas
+          card.setAttribute('aria-describedby', `sample-${i}-caption`);
+          placeholder.textContent = '';
+
+          const caption = document.createElement('p');
+          caption.id = `sample-${i}-caption`;
+          caption.textContent = `There is no data to display. Click the 'Draw Samples' button to get started.`;
+
+          card.appendChild(h3);
+          card.appendChild(placeholder);
+          card.appendChild(caption);
+          samplesWrap.appendChild(card);
+        }
+      }
+      buildSamplePlaceholders();
+
+      // Handle sample size changes (radio group)
+      document.querySelectorAll('input[name="n"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          state.n = Number(e.target.value);
+          const had = state.hasSamples === true;
+          // Clear prior results and update headings
+          samplesSummary.textContent = 'There are no samples to summarize.';
+
+          // Re-hide the table wrapper when n changes
+          const tw = document.getElementById('samples-table-wrap');
+          if (tw) tw.hidden = true;
+          buildSamplePlaceholders();
+
+          status.innerHTML = had
+            ? `Sample size set to <em>n</em> =${state.n}. Previous results cleared.`
+            : `Sample size set to <em>n</em> =${state.n}`;
+          state.hasSamples = false;
+          setTimeout(() => document.getElementById('drawBtn').click(), 0);
+        });
+      });
+
+      // Draw button (no sampling yet — Phase 3)
+      document.getElementById('drawBtn').addEventListener('click', () => {
+        state.hasSamples = true;
+        status.innerHTML = `Using random selection, drew ${state.sampleCount} samples of size <em>n</em> = ${state.n}. View the sampling results below.`;
+        // Focus remains on button per accessibility decision
+      });
+    })();
+  </script>
+  <!-- ===== SWLS POPULATION HISTOGRAM MODULE (drop-in) – START ===== -->
+  <style>
+    /* Minimal, scoped styling for the population canvas */
+    #popCanvas.chart-canvas {
+      width: 100%;
+      height: 300px;           /* adjust if you want it taller */
+      display: block;
+      background: var(--bg);
+      border-radius: .5rem;
+    }
+    /* Utility to hide the placeholder once the canvas renders successfully */
+    .is-hidden { display: none !important; }
+  </style>
+
+  <script>
+  (function () {
+    // Run after DOM is ready (safe even if inserted mid-document)
+    function onReady(fn) {
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(fn, 0);
+      } else {
+        document.addEventListener('DOMContentLoaded', fn, { once: true });
+      }
+    }
+
+    onReady(function initPopModule() {
+      try {
+        // Locate the Population section and its placeholder
+        const popSection = document.getElementById('population-heading')?.closest('section');
+        if (!popSection) return; // keep graceful fallback
+        const placeholder = popSection.querySelector('.chart-placeholder');
+
+        // Create canvas if not already present
+        let canvas = popSection.querySelector('#popCanvas');
+        if (!canvas) {
+          canvas = document.createElement('canvas');
+          canvas.id = 'popCanvas';
+          canvas.className = 'chart-canvas';
+          canvas.setAttribute('role', 'img');
+          canvas.setAttribute('aria-label', 'Histogram of population SWLS scores with normal curve and mean line.');
+          // Insert canvas above the placeholder (keep placeholder for fallback)
+          if (placeholder) {
+            popSection.insertBefore(canvas, placeholder);
+          } else {
+            popSection.appendChild(canvas);
+          }
+        }
+
+        // Constants and helpers
+        const X_MIN = 5, X_MAX = 36;  // use 36 internally so the 35 bin has width
+        const X_TICK_START = 5, X_TICK_END = 35;
+        let Y_MAX = 0.5;
+        const MU = 24, SIGMA = 6;
+        // Calibrated generator params (computed below)
+        let MU_SIM = 24, SIGMA_SIM = 6;
+
+        const N_SIM = 100000;
+
+        function randn() { // Box–Muller
+          let u = 0, v = 0;
+          while (u === 0) u = Math.random();
+          while (v === 0) v = Math.random();
+          return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+        }
+
+        function simulatePopulation(count, mu = MU_SIM, sigma = SIGMA_SIM, lo = 5, hi = 35) {
+          const out = new Array(count);
+          let i = 0;
+          while (i < count) {
+            const x = mu + sigma * randn();
+            if (x < lo || x > hi) continue;     // truncate
+            out[i++] = Math.round(x);           // integer scores
+          }
+          return out;
+        }
+
+        function binToRel(values, lo = 5, hi = 35) {
+          const len = hi - lo + 1;
+          const bins = new Array(len).fill(0);
+          for (const v of values) {
+            const idx = v - lo;
+            if (idx >= 0 && idx < len) bins[idx]++;
+          }
+          const total = values.length || 1;
+          return bins.map(c => c / total);
+        }
+
+        function normalPdf(x, mu, sigma) {
+          const z = (x - mu) / sigma;
+          return (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+        }
+
+        // --- Auto-calibrate (μ_sim, σ_sim) so truncated mean≈24 and SD≈6 on [5,35] ---
+        function erf(x){
+          const s = x < 0 ? -1 : 1;
+          x = Math.abs(x);
+          const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+          const t = 1/(1+p*x);
+          const y = 1-(((((a5*t+a4)*t+a3)*t+a2)*t+a1)*t)*Math.exp(-x*x);
+          return s*y;
+        }
+        function Phi(z){ return 0.5*(1+erf(z/Math.SQRT2)); }
+        function phiStd(z){ return Math.exp(-0.5*z*z)/Math.sqrt(2*Math.PI); }
+
+        function truncMoments(mu, sigma, lo=5, hi=35){
+          const a = (lo-mu)/sigma, b = (hi-mu)/sigma;
+          const Z = Math.max(1e-12, Phi(b)-Phi(a));
+          const mean = mu + sigma*(phiStd(a)-phiStd(b))/Z;
+          const m2 = 1 + (a*phiStd(a) - b*phiStd(b))/Z - Math.pow((phiStd(a)-phiStd(b))/Z, 2);
+          const variance = Math.max(0, sigma*sigma*m2);
+          return { mean, variance, sd: Math.sqrt(variance) };
+        }
+
+        function solveMuForMean(sigma, targetMu=MU, lo=5, hi=35){
+          let loMu = targetMu - 12, hiMu = targetMu + 12;
+          for(let i=0;i<40;i++){
+            const mid = 0.5*(loMu+hiMu);
+            const m = truncMoments(mid, sigma, lo, hi).mean;
+            if(m < targetMu) loMu = mid; else hiMu = mid;
+          }
+          return 0.5*(loMu+hiMu);
+        }
+
+        function calibrateSimParams(targetMu=MU, targetSd=6, lo=5, hi=35){
+          let loSig = 4, hiSig = 9;            // bracket σ_sim
+          for(let i=0;i<40;i++){
+            const midSig = 0.5*(loSig+hiSig);
+            const muStar = solveMuForMean(midSig, targetMu, lo, hi);
+            const sdStar = truncMoments(muStar, midSig, lo, hi).sd;
+            if(sdStar < targetSd) loSig = midSig; else hiSig = midSig;
+          }
+          const sigmaSim = 0.5*(loSig+hiSig);
+          const muSim = solveMuForMean(sigmaSim, targetMu, lo, hi);
+          return { mu: muSim, sigma: sigmaSim };
+        }
+
+        // compute once
+        (() => {
+          const { mu, sigma } = calibrateSimParams(MU, 6, 5, 35);
+          MU_SIM = mu;
+          SIGMA_SIM = sigma;
+        })();
+
+        // Simulate once and cache
+        const rel = binToRel(simulatePopulation(N_SIM), 5, 35);
+
+        // Hard-coded population descriptives for summaries and AT
+        window.AppStats = window.AppStats || {};
+        window.AppStats.population = {
+          median: 24,
+          iqr: 9,
+          skewness: -0.36
+        };
+
+        // Dynamic Y-axis top: at least 0.05 above tallest, rounded up to nearest 0.05 (max 1.0)
+        const tallest = Math.max(...rel);
+        const rawTop = tallest + 0.05;
+        Y_MAX = Math.min(1, Math.ceil(rawTop / 0.05) * 0.05);
+        // Drawing
+        function drawPopulation() {
+          const dpr = window.devicePixelRatio || 1;
+          const cssW = canvas.clientWidth || 800;
+          const cssH = parseInt(getComputedStyle(canvas).height, 10) || 300;
+          canvas.width  = Math.round(cssW * dpr);
+          canvas.height = Math.round(cssH * dpr);
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const dark = !document.body.classList.contains('theme-light');
+          const bg = getComputedStyle(document.body).getPropertyValue('--bg') || (dark ? '#000' : '#fff');
+          const fg = getComputedStyle(document.body).getPropertyValue('--fg') || (dark ? '#fff' : '#111');
+
+          const COLORS = {
+            blue: '#8b5cf6',
+            red:  '#ff5c5c',
+            barFill: dark ? '#fff' : '#2c7be5',
+            barStroke: '#1e40af'
+          };
+
+          // Background
+          ctx.fillStyle = bg.trim();
+          ctx.fillRect(0, 0, cssW, cssH);
+
+          // Plot area
+          const M = { left: 48, right: 12, top: 10, bottom: 36 };
+          const W = cssW - M.left - M.right;
+          const H = cssH - M.top - M.bottom;
+
+          const xToPx = x => M.left + ( (x - X_MIN) / (X_MAX - X_MIN) ) * W;
+          const yToPx = y => M.top + H - ( (y / Y_MAX) * H );
+
+          // Axes
+          ctx.strokeStyle = fg.trim();
+          ctx.lineWidth = 1;
+
+          // X axis
+          ctx.beginPath();
+          ctx.moveTo(M.left, M.top + H + 0.5);
+          ctx.lineTo(M.left + W, M.top + H + 0.5);
+          ctx.stroke();
+
+          // Y axis
+          ctx.beginPath();
+          ctx.moveTo(M.left + 0.5, M.top);
+          ctx.lineTo(M.left + 0.5, M.top + H);
+          ctx.stroke();
+
+          // Ticks / labels
+          ctx.fillStyle = fg.trim();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          for (let t = X_TICK_START; t <= X_TICK_END; t += 5) {
+            const x = xToPx(t);
+            ctx.fillText(String(t), x, M.top + H + 6);
+          }
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          const yStep = Y_MAX / 5;
+          for (let i = 0; i <= 5; i++) {
+            const y = i * yStep;
+            const py = yToPx(y);
+            ctx.fillText(y.toFixed(2), M.left - 6, py);
+          }
+
+          // Bars (bins 5..35)
+          ctx.lineWidth = 0.5;
+          for (let k = 5; k <= 35; k++) {
+            const h = Math.min(rel[k - 5] || 0, Y_MAX);
+            const x0 = xToPx(k);
+            const x1 = xToPx(k + 1);
+            const w = Math.max(1, Math.floor(x1 - x0 - 1));
+            const y0 = yToPx(h);
+            ctx.fillStyle = COLORS.barFill;
+            ctx.fillRect(x0 + 0.5, y0, w, (M.top + H) - y0);
+            ctx.strokeStyle = COLORS.barStroke;
+            ctx.strokeRect(x0 + 0.5, y0, w, (M.top + H) - y0);
+          }
+
+          // Mean line at 24 (red dashed)
+          const mx = xToPx(MU);
+          ctx.strokeStyle = COLORS.red;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(mx, M.top);
+          ctx.lineTo(mx, M.top + H);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Mean label (to the right of the mean line), theme-aware with halo
+          const meanLabel = `Mean = ${MU.toFixed(2)}`;
+          ctx.font = '600 13px system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+
+          // position: near top, to the right of the dashed mean line, inside right margin
+          const labelY = M.top + Math.min(16, H * 0.06);
+          const labelWidth = ctx.measureText(meanLabel).width;
+          const rightEdge = M.left + W - 6;
+          const labelX = Math.min(rightEdge - labelWidth, mx + 12);
+
+          // theme-aware colors for contrast on both themes
+          const textFill = dark ? '#fff' : '#111';
+          const textHalo = dark ? 'rgba(0,0,0,0.75)' : 'rgba(255,255,255,0.95)';
+
+          // draw halo then text
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = textHalo;
+          ctx.strokeText(meanLabel, labelX, labelY);
+          ctx.fillStyle = textFill;
+          ctx.fillText(meanLabel, labelX, labelY);
+
+          // Blue curve (analytic normal PDF) — only when enabled
+          const showCurveCtl = document.getElementById('showCurve');
+          if (showCurveCtl && showCurveCtl.checked) {
+            ctx.strokeStyle = COLORS.blue;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 5; x <= 35; x += 0.1) {
+              const y = normalPdf(x, MU, SIGMA);
+              const px = xToPx(x);
+              const py = yToPx(y);
+              if (x === 5) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // First draw; hide placeholder only on success
+        drawPopulation();
+        if (placeholder) placeholder.classList.add('is-hidden');
+
+        // Redraw on resize and theme change (no status messages)
+        window.addEventListener('resize', drawPopulation);
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) themeToggle.addEventListener('change', drawPopulation);
+        const showCurve = document.getElementById('showCurve');
+        if (showCurve) showCurve.addEventListener('change', drawPopulation);
+
+      } catch (e) {
+        // Graceful failure: leave placeholder visible; do not alter status.
+        // You can open the console to see errors if needed.
+        // console.error('Population chart failed:', e);
+      }
+    });
+  })();
+  </script>
+  <!-- ===== SWLS POPULATION HISTOGRAM MODULE – END ===== -->
+
+
+  <!-- ===== SWLS SAMPLE HISTOGRAMS MODULE (drop-in) – START ===== -->
+  <style>
+    /* Minimal, scoped styling for the sample canvases */
+    .sample-canvas {
+      width: 100%;
+      height: 180px;          /* adjust if you want taller/shorter samples */
+      display: block;
+      background: var(--bg);
+      border-radius: .5rem;
+    }
+    .is-hidden { display: none !important; }
+  </style>
+
+  <script>
+  (function () {
+    // Utility: run when DOM ready
+    function onReady(fn) {
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(fn, 0);
+      } else {
+        document.addEventListener('DOMContentLoaded', fn, { once: true });
+      }
+    }
+
+    onReady(function initSamplesModule() {
+      // Grab containers we’ll use
+      const samplesWrap = document.getElementById('samples');
+      const drawBtn = document.getElementById('drawBtn');
+      const samplesSummary = document.getElementById('samples-table-caption');
+      const themeToggle = document.getElementById('themeToggle');
+
+      // (deleted) if (!samplesWrap || !drawBtn || !summaryEl) return;
+      if (!samplesWrap || !drawBtn || !samplesSummary) return; // graceful fallback
+      const NO_SAMPLES_MSG = 'There are no samples to summarize.';
+
+      // Colors to match legend
+      const COLORS = {
+        blue: '#8b5cf6',      // theoretical curve
+        red:  '#ff5c5c',      // population mean line
+        green:'#2aa657'       // sample mean line
+      };
+
+      const MU = 24, SIGMA = 6;
+      // Calibrated generator params (computed below)
+      let MU_SIM = 24, SIGMA_SIM = 6;
+
+      const X_MIN = 5, X_MAX = 36;     // 36 so the 35 bin has width
+      const X_TICK_START = 5, X_TICK_END = 35;
+
+      // Cache of last drawn samples for redraws on resize/theme
+      let lastSamples = null; // [{ rel, mean, min, max }, ...] length = number of cards
+
+      // --- Math helpers (reuse from the population module style) ---
+      function randn() { // Box–Muller
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+      function simulateSample(n, mu = MU_SIM, sigma = SIGMA_SIM, lo = 5, hi = 35) {
+
+        const out = new Array(n);
+        let i = 0;
+        while (i < n) {
+          const x = mu + sigma * randn();
+          if (x < lo || x > hi) continue; // truncate to 5..35
+          out[i++] = Math.round(x);       // integer scores
+        }
+        return out;
+      }
+      function binToRel(values, lo = 5, hi = 35) {
+        const len = hi - lo + 1;
+        const bins = new Array(len).fill(0);
+        for (const v of values) {
+          const idx = v - lo;
+          if (idx >= 0 && idx < len) bins[idx]++;
+        }
+        const total = values.length || 1;
+        return bins.map(c => c / total);
+      }
+      function stats(values) {
+        let min = Infinity, max = -Infinity, sum = 0;
+        for (const v of values) { if (v < min) min = v; if (v > max) max = v; sum += v; }
+        return { min, max, mean: sum / values.length };
+      }
+      // extra stats for one sample (APA summary)
+      function extraStats(values){
+        const a = [...values].sort((x,y)=>x-y);
+        const n = a.length;
+        const mean = a.reduce((s,x)=>s+x,0)/n;
+        const sd = Math.sqrt(a.reduce((s,x)=>s+(x-mean)**2,0)/(n-1));
+        const mid = Math.floor(n/2);
+        const mdn = n%2 ? a[mid] : (a[mid-1]+a[mid])/2;
+        const q = p => {
+          const idx = (n-1)*p, lo = Math.floor(idx), hi = Math.ceil(idx);
+          return lo===hi ? a[lo] : a[lo] + (a[hi]-a[lo])*(idx-lo);
+        };
+        const q1 = q(0.25), q3 = q(0.75), iqr = q3 - q1;
+        const m3 = a.reduce((s,x)=>s+Math.pow(x-mean,3),0)/n;
+        const skew = sd===0 ? 0 : m3/Math.pow(sd,3);
+        return { sd, mdn, iqr, skew };
+      }
+
+      function normalPdf(x, mu, sigma) {
+        const z = (x - mu) / sigma;
+        return (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+      }
+
+      // --- Auto-calibrate (μ_sim, σ_sim) so truncated mean≈24 and SD≈6 on [5,35] ---
+      function erf(x){
+        const s = x < 0 ? -1 : 1;
+        x = Math.abs(x);
+        const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+        const t = 1/(1+p*x);
+        const y = 1-(((((a5*t+a4)*t+a3)*t+a2)*t+a1)*t)*Math.exp(-x*x);
+        return s*y;
+      }
+      function Phi(z){ return 0.5*(1+erf(z/Math.SQRT2)); }
+      function phiStd(z){ return Math.exp(-0.5*z*z)/Math.sqrt(2*Math.PI); }
+
+      function truncMoments(mu, sigma, lo=5, hi=35){
+        const a = (lo-mu)/sigma, b = (hi-mu)/sigma;
+        const Z = Math.max(1e-12, Phi(b)-Phi(a));
+        const mean = mu + sigma*(phiStd(a)-phiStd(b))/Z;
+        const m2 = 1 + (a*phiStd(a) - b*phiStd(b))/Z - Math.pow((phiStd(a)-phiStd(b))/Z, 2);
+        const variance = Math.max(0, sigma*sigma*m2);
+        return { mean, variance, sd: Math.sqrt(variance) };
+      }
+
+      function solveMuForMean(sigma, targetMu=MU, lo=5, hi=35){
+        let loMu = targetMu - 12, hiMu = targetMu + 12;
+        for(let i=0;i<40;i++){
+          const mid = 0.5*(loMu+hiMu);
+          const m = truncMoments(mid, sigma, lo, hi).mean;
+          if(m < targetMu) loMu = mid; else hiMu = mid;
+        }
+        return 0.5*(loMu+hiMu);
+      }
+
+      function calibrateSimParams(targetMu=MU, targetSd=6, lo=5, hi=35){
+        let loSig = 4, hiSig = 9;            // bracket σ_sim
+        for(let i=0;i<40;i++){
+          const midSig = 0.5*(loSig+hiSig);
+          const muStar = solveMuForMean(midSig, targetMu, lo, hi);
+          const sdStar = truncMoments(muStar, midSig, lo, hi).sd;
+          if(sdStar < targetSd) loSig = midSig; else hiSig = midSig;
+        }
+        const sigmaSim = 0.5*(loSig+hiSig);
+        const muSim = solveMuForMean(sigmaSim, targetMu, lo, hi);
+        return { mu: muSim, sigma: sigmaSim };
+      }
+
+      // compute once
+      (() => {
+        const { mu, sigma } = calibrateSimParams(MU, 6, 5, 35);
+        MU_SIM = mu;
+        SIGMA_SIM = sigma;
+      })();
+
+      // --- Drawing helper for one sample canvas ---
+      function drawSampleCanvas(canvas, rel, sampleMean) {
+        if (!canvas) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssW = canvas.clientWidth || 800;
+        const cssH = parseInt(getComputedStyle(canvas).height, 10) || 180;
+        canvas.width  = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const dark = !document.body.classList.contains('theme-light');
+        const bg = getComputedStyle(document.body).getPropertyValue('--bg') || (dark ? '#000' : '#fff');
+        const fg = getComputedStyle(document.body).getPropertyValue('--fg') || (dark ? '#fff' : '#111');
+        const barFill  = dark ? '#fff' : '#2c7be5';   // was '#000'
+        const barStroke= dark ? '#000' : '#1e40af';
+
+        // Dynamic Y max: tallest bar + 0.05, rounded up to nearest 0.05, max 1.0
+        const tallest = Math.max(...rel);
+        const rawTop = tallest + 0.05;
+        const Y_MAX = Math.min(1, Math.ceil(rawTop / 0.05) * 0.05);
+
+        // Plot area
+        const M = { left: 48, right: 12, top: 10, bottom: 36 };
+        const W = cssW - M.left - M.right;
+        const H = cssH - M.top - M.bottom;
+
+        const xToPx = x => M.left + ((x - X_MIN) / (X_MAX - X_MIN)) * W;
+        const yToPx = y => M.top + H - ((y / Y_MAX) * H);
+
+        // Background
+        ctx.fillStyle = bg.trim();
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        // Axes
+        ctx.strokeStyle = fg.trim();
+        ctx.lineWidth = 1;
+
+        // X axis
+        ctx.beginPath();
+        ctx.moveTo(M.left, M.top + H + 0.5);
+        ctx.lineTo(M.left + W, M.top + H + 0.5);
+        ctx.stroke();
+
+        // Y axis
+        ctx.beginPath();
+        ctx.moveTo(M.left + 0.5, M.top);
+        ctx.lineTo(M.left + 0.5, M.top + H);
+        ctx.stroke();
+
+        // Ticks / labels
+        ctx.fillStyle = fg.trim();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let t = X_TICK_START; t <= X_TICK_END; t += 5) {
+          const x = xToPx(t);
+          ctx.fillText(String(t), x, M.top + H + 6);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const yStep = Y_MAX / 5;
+        for (let i = 0; i <= 5; i++) {
+          const y = i * yStep;
+          const py = yToPx(y);
+          ctx.fillText(y.toFixed(2), M.left - 6, py);
+        }
+
+        // Bars (bins 5..35)
+        ctx.lineWidth = 0.5;
+        for (let k = 5; k <= 35; k++) {
+          const h = Math.min(rel[k - 5] || 0, Y_MAX);
+          const x0 = xToPx(k);
+          const x1 = xToPx(k + 1);
+          const w = Math.max(1, Math.floor(x1 - x0 - 1));
+          const y0 = yToPx(h);
+          ctx.fillStyle = barFill;
+          ctx.fillRect(x0 + 0.5, y0, w, (M.top + H) - y0);
+          ctx.strokeStyle = barStroke;
+          ctx.strokeRect(x0 + 0.5, y0, w, (M.top + H) - y0);
+        }
+
+        // Blue theoretical curve (analytic normal PDF) — only when enabled
+        const showCurveCtl = document.getElementById('showCurve');
+        if (showCurveCtl && showCurveCtl.checked) {
+          ctx.strokeStyle = COLORS.blue;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let x = 5; x <= 35; x += 0.1) {
+            const y = normalPdf(x, MU, SIGMA);
+            const px = xToPx(x);
+            const py = yToPx(y);
+            if (x === 5) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Green sample mean line
+        const gx = xToPx(sampleMean);
+        ctx.strokeStyle = COLORS.green;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([]); // solid
+        ctx.beginPath();
+        ctx.moveTo(gx, M.top);
+        ctx.lineTo(gx, M.top + H);
+        ctx.stroke();
+
+        // Red dashed population mean (draw last so it sits on top)
+        const mx = xToPx(MU);
+        ctx.strokeStyle = COLORS.red;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(mx, M.top);
+        ctx.lineTo(mx, M.top + H);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Insert or reuse a canvas inside a sample card
+      function ensureCanvasInCard(card) {
+        let canvas = card.querySelector('canvas.sample-canvas');
+        if (!canvas) {
+          // Hide placeholder if present
+          const ph = card.querySelector('.chart-placeholder');
+          if (ph) ph.classList.add('is-hidden');
+
+          canvas = document.createElement('canvas');
+          canvas.className = 'sample-canvas';
+          canvas.setAttribute('role', 'img');
+          // Insert above the caption (or at end if no caption found)
+          const caption = card.querySelector('p[id$="-caption"]');
+          if (caption) card.insertBefore(canvas, caption);
+          else card.appendChild(canvas);
+        }
+        return canvas;
+      }
+
+      // Read current n from radios (default 5)
+      function currentN() {
+        const r = document.querySelector('input[name="n"]:checked');
+        return r ? Number(r.value) : 5;
+      }
+
+      // Generate and render all samples
+      function generateAndRender() {
+        const cards = Array.from(samplesWrap.querySelectorAll(':scope > section.card'));
+        if (!cards.length) return;
+
+        const n = currentN();
+        const results = [];       // cache to redraw later
+        const meansForSummary = [];
+
+        cards.forEach((card, idx) => {
+          const arr = simulateSample(n);
+          const { min, max, mean } = stats(arr);
+          const rel = binToRel(arr, 5, 35);
+
+          // Compute APA stats first (ex was being used before it existed)
+          const ex = extraStats(arr);
+
+          // Update caption
+          const cap = card.querySelector('p[id$="-caption"]');
+          if (cap) {
+            cap.innerHTML = `The mean is ${mean.toFixed(2)} (<em>SD</em> = ${ex.sd.toFixed(2)}; <em>Mdn</em> = ${ex.mdn.toFixed(2)}, <em>IQR</em> = ${ex.iqr.toFixed(2)}, skewness = ${ex.skew.toFixed(2)}; <em>n</em> = ${n}).`;
+          }
+
+          // Accessible label on canvas
+          const canvas = ensureCanvasInCard(card);
+
+          canvas.setAttribute('aria-label',
+            `Sample ${idx + 1}: histogram of n = ${n} SWLS scores, min ${min}, max ${max}, mean ${mean.toFixed(2)}. ` +
+            `Blue curve is the theoretical normal (mean 24, sd 6). Green line is sample mean. Red dashed line is population mean 24.`);
+
+          // Draw it
+          drawSampleCanvas(canvas, rel, mean);
+
+          results.push({
+            rel, mean, min, max,
+            sd: ex.sd, mdn: ex.mdn, iqr: ex.iqr, skew: ex.skew,
+            values: arr,              // <-- add this line
+            sampleNo: idx + 1
+          });
+
+          meansForSummary.push(mean);
+        });
+
+        // Summary sentence
+
+        // --- helpers (duplicate here so this module is self-contained) ---
+        function _sortedCopy(arr){ return [...arr].sort((a,b)=>a-b); }
+        function _quantileSorted(sorted, p){
+          const n = sorted.length;
+          if (n === 0) return NaN;
+          if (p <= 0) return sorted[0];
+          if (p >= 1) return sorted[n-1];
+          const i = (n - 1) * p;
+          const lo = Math.floor(i), hi = Math.ceil(i);
+          const h = i - lo;
+          return (1 - h) * sorted[lo] + h * sorted[hi];
+        }
+        function _medianOf(arr){
+          const s = _sortedCopy(arr);
+          return _quantileSorted(s, 0.5);
+        }
+        function _iqrOf(arr){
+          const s = _sortedCopy(arr);
+          const q1 = _quantileSorted(s, 0.25);
+          const q3 = _quantileSorted(s, 0.75);
+          return { q1, q3, iqr: q3 - q1 };
+        }
+        function _skewnessOf(arr){
+          const n = arr.length;
+          if (n < 3) return 0;
+          const mean = arr.reduce((a,v)=>a+v,0) / n;
+          let m2 = 0, m3 = 0;
+          for (const v of arr){
+            const d = v - mean;
+            m2 += d*d;
+            m3 += d*d*d;
+          }
+          const s2 = m2 / (n - 1);
+          const s  = Math.sqrt(Math.max(s2, 1e-12));
+          return (n * m3) / ((n - 1) * (n - 2) * Math.pow(s, 3));
+        }
+
+        // Compute stats for the 1..10 sample means and save globally
+        const meansMedian = _medianOf(meansForSummary);
+        const { q1: meansQ1, q3: meansQ3, iqr: meansIQR } = _iqrOf(meansForSummary);
+        const meansSkew = _skewnessOf(meansForSummary);
+        
+        window.statsCache = window.statsCache || {};
+        window.statsCache.samples = {
+          nPerSample: n,
+          count: meansForSummary.length,
+          means: meansForSummary.slice(), // optional: keep values
+          median: meansMedian,
+          q1: meansQ1,
+          q3: meansQ3,
+          iqr: meansIQR,
+          skewness: meansSkew
+        };
+
+        // Most/least representative vs population mean = 24
+        const diffs = meansForSummary.map(m => Math.abs(m - MU));
+        let bestIdx = 0, worstIdx = 0;
+        for (let i = 1; i < diffs.length; i++) {
+          if (diffs[i] < diffs[bestIdx]) bestIdx = i;
+          if (diffs[i] > diffs[worstIdx]) worstIdx = i;
+        }
+        const bestMean  = meansForSummary[bestIdx].toFixed(1);
+        const worstMean = meansForSummary[worstIdx].toFixed(1);
+
+        // Build rows sorted by mean (low → high)
+        const sorted = [...results].sort((a, b) => a.mean - b.mean);
+
+        // Update the live caption
+        samplesSummary.innerHTML =
+          `Ten samples of size ${n} were randomly selected. ` +
+          `Compared to the population, the most extreme sample mean is ${worstMean} and most similar is ${bestMean}. ` +
+          `The results are sorted by sample mean (low to high), with the population parameters at the top.`;
+
+        // Populate the table body (prepend population parameters row)
+        const tbody = document.querySelector('#samples-table tbody');
+        if (tbody) {
+          const pop = (window.AppStats && window.AppStats.population) || { median: 24, iqr: 8, skewness: -0.32 };
+          const popRow = `
+            <tr aria-label="Population parameters">
+              <td data-label="M"><strong>${MU.toFixed(2)}</strong></td>
+              <td data-label="SD"><strong>${SIGMA.toFixed(2)}</strong></td>
+              <td data-label="Mdn"><strong>${pop.median.toFixed(2)}</strong></td>
+              <td data-label="IQR"><strong>${pop.iqr.toFixed(2)}</strong></td>
+              <td data-label="Skew"><strong>${pop.skewness.toFixed(2)}</strong></td>
+              <td data-label="Source">Population</td>
+            </tr>
+          `;
+        
+          const sampleRows = sorted.map(r => `
+            <tr>
+              <td data-label="M">${r.mean.toFixed(2)}</td>
+              <td data-label="SD">${r.sd.toFixed(2)}</td>
+              <td data-label="Mdn">${r.mdn.toFixed(2)}</td>
+              <td data-label="IQR">${r.iqr.toFixed(2)}</td>
+              <td data-label="Skew">${r.skew.toFixed(2)}</td>
+              <td data-label="Source">Sample ${r.sampleNo}</td>
+            </tr>
+          `).join('');
+
+          tbody.innerHTML = popRow + sampleRows;
+          const tw = document.getElementById('samples-table-wrap');
+          if (tw) tw.hidden = false;
+        }
+
+        lastSamples = results;
+
+      }
+
+      // Redraw using cached data (theme/resize)
+      function redrawFromCache() {
+        if (!lastSamples) return;
+        const cards = Array.from(samplesWrap.querySelectorAll(':scope > section.card'));
+        cards.forEach((card, idx) => {
+          const rec = lastSamples[idx];
+          if (!rec) return;
+          const canvas = ensureCanvasInCard(card);
+          drawSampleCanvas(canvas, rec.rel, rec.mean);
+        });
+      }
+
+      // Wire events (non-destructive to your existing handlers)
+      drawBtn.addEventListener('click', generateAndRender);
+      window.addEventListener('resize', redrawFromCache);
+      if (themeToggle) themeToggle.addEventListener('change', redrawFromCache);
+      const showCurve = document.getElementById('showCurve');
+      if (showCurve) showCurve.addEventListener('change', () => {
+        // If we already have samples, just redraw them with/without the curve.
+        // If we don't have samples yet, generate once so the toggle actually shows something.
+        if (lastSamples) redrawFromCache();
+        // else: do nothing; population module handles its own redraw
+      });
+
+
+      // If user changes n (your main script rebuilds cards), clear cache so the next Draw generates fresh
+      document.querySelectorAll('input[name="n"]').forEach(radio => {
+        radio.addEventListener('change', () => { lastSamples = null; });
+      });
+    });
+  })();
+  </script>
+  <!-- ===== SWLS SAMPLE HISTOGRAMS MODULE – END ===== -->
+  </body>
+</html>
