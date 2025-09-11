@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equivalent Text: A Deep Look into Sample Representativeness (Random Selection)</title>
+<style>
+:root{
+  --ink:#111; --bg:#fff; --muted:#333; --border:#888; --accent:#0645ad; --zebra:#f7f7f7; --prose-max: 75ch;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5;color:var(--ink);background:var(--bg)}
+a{color:var(--accent)}
+a:focus,[tabindex]:focus{outline:3px solid #ffa500;outline-offset:2px}
+header, nav.toc, main, footer{
+  max-width:1200px;margin:0 auto;padding-block:1rem;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+.skip-link{position:absolute;left:-1000em;top:auto;width:1px;height:1px;overflow:hidden}
+.skip-link:focus{position:static;width:auto;height:auto;display:inline-block;background:#fffae6;padding:.5rem 1rem;border:1px solid var(--border)}
+h1{margin-top:2rem;border-bottom:2px solid var(--border);padding-bottom:.25rem}
+h2{margin-top:1.25rem}
+main p, main ul, main ol, .note{max-width:var(--prose-max);margin-inline:0 auto}
+.toc ul{list-style:disc;padding-left:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.25rem .75rem}
+table.data{border-collapse:collapse;width:100%;margin:1rem 0}
+table.data caption{caption-side:top;text-align:left;font-weight:600;margin-bottom:.25rem}
+table.data thead th{background:#eee;border:1px solid var(--border);padding:.4rem .5rem;text-align:left}
+table.data td{border:1px solid var(--border);padding:.4rem .5rem}
+table.data tbody tr:nth-child(even){background:var(--zebra)}
+footer{margin:3rem auto 2rem auto;border-top:1px solid var(--border);padding-top:1rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <h1 id="top">Equivalent Text: A Deep Look into Sample Representativeness (Random Selection)</h1>
+  <p>This static document mirrors the app&rsquo;s behavior (same population and sampling logic) and presents accessible summaries of samples and cumulative results.</p>
+</header>
+
+<section aria-labelledby="intro-h1">
+  <h1 id="intro-h1">Introduction</h1>
+  <p><strong>Purpose.</strong> This document is an accessible, text-first companion to <em>A Deep Look into Sample Representativeness When Using Random Selection</em>. It mirrors the app&rsquo;s logic without graphics so learners using screen readers or preferring text can explore random selection, representativeness, and how sample size affects results.</p>
+  <p><strong>What you can learn.</strong> By examining ten independent samples at several sizes (n = 5, 25, 100, 1000), you can observe how sample-to-sample variation changes and how close sample means tend to be to the population mean (μ = 24). You&rsquo;ll also see how the <em>sampling distribution of sample means</em> stabilizes as more samples accumulate.</p>
+  <p><strong>What you will see for each size.</strong></p>
+  <ol>
+    <li><strong>A Sampling of Ten Samples</strong> — For each of the ten samples, we report Mean, Stdev, Median, IQR, Skewness, Min, Max, and the absolute deviation of the sample mean from μ (|x̄ − μ|).</li>
+    <li><strong>Representativeness &amp; CLT (Cumulative Sample Means)</strong> — As we accumulate more samples, we summarize Number of Samples, Mean of Means, Standard Error (SD of sample means), Skewness of Means, and the best / worst observed |x̄ − μ| so far.</li>
+  </ol>
+  <p><strong>How to navigate.</strong> Use the Table of Contents or jump by headings. Each sample size appears under its own H2 heading.</p>
+  <p>All values are formatted to three decimals; integer counts use thousands separators.</p>
+</section>
+
+<nav aria-label="Table of contents" class="toc">
+<ul>
+<li><a href="#size-5-h2">Size 5</a></li>
+<li><a href="#size-25-h2">Size 25</a></li>
+<li><a href="#size-100-h2">Size 100</a></li>
+<li><a href="#size-1000-h2">Size 1000</a></li>
+</ul>
+</nav>
+<main id="main" tabindex="-1">
+
+<section class="size" aria-labelledby="size-5-h2">
+<h2 id="size-5-h2">Size 5</h2>
+<table class="data">
+<caption>A Sampling of Ten Samples</caption>
+<thead>
+<tr><th scope="col">Mean</th><th scope="col">Stdev</th><th scope="col">Median</th><th scope="col">IQR</th><th scope="col">Skewness</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">|x̄ − μ|</th><th scope="col">Size</th></tr>
+</thead>
+<tbody>
+<tr><td>22.600</td><td>6.504</td><td>22.000</td><td>9.000</td><td>0.103</td><td>15</td><td>31</td><td>1.400</td><td>5</td></tr>
+<tr><td>24.800</td><td>5.070</td><td>26.000</td><td>5.000</td><td>0.195</td><td>19</td><td>32</td><td>0.800</td><td>5</td></tr>
+<tr><td>23.400</td><td>5.899</td><td>23.000</td><td>8.000</td><td>-0.249</td><td>15</td><td>29</td><td>0.600</td><td>5</td></tr>
+<tr><td>21.200</td><td>4.550</td><td>23.000</td><td>6.000</td><td>-0.282</td><td>15</td><td>26</td><td>2.800</td><td>5</td></tr>
+<tr><td>22.400</td><td>5.030</td><td>22.000</td><td>9.000</td><td>0.048</td><td>17</td><td>28</td><td>1.600</td><td>5</td></tr>
+<tr><td>25.200</td><td>5.357</td><td>27.000</td><td>5.000</td><td>-0.104</td><td>18</td><td>32</td><td>1.200</td><td>5</td></tr>
+<tr><td>25.400</td><td>6.731</td><td>27.000</td><td>7.000</td><td>-0.492</td><td>15</td><td>32</td><td>1.400</td><td>5</td></tr>
+<tr><td>23.000</td><td>6.819</td><td>25.000</td><td>1.000</td><td>-0.984</td><td>11</td><td>28</td><td>1.000</td><td>5</td></tr>
+<tr><td>23.600</td><td>4.278</td><td>23.000</td><td>8.000</td><td>0.067</td><td>19</td><td>28</td><td>0.400</td><td>5</td></tr>
+<tr><td>22.800</td><td>7.662</td><td>25.000</td><td>6.000</td><td>-0.760</td><td>10</td><td>29</td><td>1.200</td><td>5</td></tr>
+</tbody>
+</table>
+<p class="note">Each row summarizes one independently drawn sample of size 5 from the SWLS population (scores 5–35). The |x̄ − μ| column shows how far the sample mean is from the population mean (μ = 24). Values are reported to three decimals.</p>
+<table class="data">
+<caption>Representativeness &amp; CLT (Cumulative Sample Means)</caption>
+<thead>
+<tr><th scope="col">Number of Samples</th><th scope="col">Mean of Means</th><th scope="col">Standard Error</th><th scope="col">Skewness of Means</th><th scope="col">Best |x̄ − μ|</th><th scope="col">Worst |x̄ − μ|</th><th scope="col">Sample Size</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>29.200</td><td>0.000</td><td>NaN</td><td>5.200</td><td>5.200</td><td>5</td></tr>
+<tr><td>2</td><td>27.600</td><td>2.263</td><td>NaN</td><td>2.000</td><td>5.200</td><td>5</td></tr>
+<tr><td>3</td><td>24.933</td><td>4.888</td><td>-0.935</td><td>2.000</td><td>5.200</td><td>5</td></tr>
+<tr><td>4</td><td>25.050</td><td>3.998</td><td>-0.934</td><td>1.400</td><td>5.200</td><td>5</td></tr>
+<tr><td>5</td><td>25.320</td><td>3.515</td><td>-1.221</td><td>1.400</td><td>5.200</td><td>5</td></tr>
+<tr><td>6</td><td>25.467</td><td>3.164</td><td>-1.407</td><td>1.400</td><td>5.200</td><td>5</td></tr>
+<tr><td>7</td><td>25.943</td><td>3.151</td><td>-1.472</td><td>1.400</td><td>5.200</td><td>5</td></tr>
+<tr><td>8</td><td>25.250</td><td>3.514</td><td>-0.813</td><td>1.400</td><td>5.200</td><td>5</td></tr>
+<tr><td>9</td><td>24.578</td><td>3.857</td><td>-0.459</td><td>1.400</td><td>5.200</td><td>5</td></tr>
+<tr><td>10</td><td>24.600</td><td>3.637</td><td>-0.496</td><td>0.800</td><td>5.200</td><td>5</td></tr>
+<tr><td>20</td><td>24.620</td><td>3.175</td><td>-0.735</td><td>0.200</td><td>6.000</td><td>5</td></tr>
+<tr><td>30</td><td>24.233</td><td>3.179</td><td>-0.520</td><td>0.000</td><td>6.800</td><td>5</td></tr>
+<tr><td>40</td><td>24.285</td><td>3.011</td><td>-0.510</td><td>0.000</td><td>6.800</td><td>5</td></tr>
+<tr><td>50</td><td>24.080</td><td>2.918</td><td>-0.424</td><td>0.000</td><td>6.800</td><td>5</td></tr>
+<tr><td>60</td><td>24.223</td><td>2.788</td><td>-0.504</td><td>0.000</td><td>6.800</td><td>5</td></tr>
+<tr><td>70</td><td>24.140</td><td>2.692</td><td>-0.419</td><td>0.000</td><td>6.800</td><td>5</td></tr>
+<tr><td>80</td><td>23.983</td><td>2.710</td><td>-0.346</td><td>0.000</td><td>6.800</td><td>5</td></tr>
+<tr><td>90</td><td>23.922</td><td>2.926</td><td>-0.290</td><td>0.000</td><td>6.800</td><td>5</td></tr>
+<tr><td>100</td><td>23.816</td><td>2.907</td><td>-0.239</td><td>0.000</td><td>6.800</td><td>5</td></tr>
+<tr><td>200</td><td>23.724</td><td>2.845</td><td>-0.244</td><td>0.000</td><td>9.600</td><td>5</td></tr>
+<tr><td>300</td><td>23.709</td><td>2.731</td><td>-0.218</td><td>0.000</td><td>9.600</td><td>5</td></tr>
+<tr><td>400</td><td>23.771</td><td>2.681</td><td>-0.192</td><td>0.000</td><td>9.600</td><td>5</td></tr>
+<tr><td>500</td><td>23.874</td><td>2.625</td><td>-0.226</td><td>0.000</td><td>9.600</td><td>5</td></tr>
+<tr><td>600</td><td>23.886</td><td>2.645</td><td>-0.220</td><td>0.000</td><td>9.600</td><td>5</td></tr>
+<tr><td>700</td><td>23.919</td><td>2.689</td><td>-0.225</td><td>0.000</td><td>9.600</td><td>5</td></tr>
+<tr><td>800</td><td>23.909</td><td>2.718</td><td>-0.235</td><td>0.000</td><td>9.600</td><td>5</td></tr>
+<tr><td>900</td><td>23.904</td><td>2.707</td><td>-0.192</td><td>0.000</td><td>9.600</td><td>5</td></tr>
+<tr><td>1,000</td><td>23.892</td><td>2.709</td><td>-0.194</td><td>0.000</td><td>9.600</td><td>5</td></tr>
+</tbody>
+</table>
+<p class="note">Cumulative results after each of the first 10 samples, then every 10 through 100, and every 100 through 1,000. “Best |x̄ − μ|” is the smallest absolute deviation from the population mean (μ = 24) observed so far; “Worst |x̄ − μ|” is the largest.</p>
+</section>
+<section class="size" aria-labelledby="size-25-h2">
+<h2 id="size-25-h2">Size 25</h2>
+<table class="data">
+<caption>A Sampling of Ten Samples</caption>
+<thead>
+<tr><th scope="col">Mean</th><th scope="col">Stdev</th><th scope="col">Median</th><th scope="col">IQR</th><th scope="col">Skewness</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">|x̄ − μ|</th><th scope="col">Size</th></tr>
+</thead>
+<tbody>
+<tr><td>23.320</td><td>6.945</td><td>24.000</td><td>6.000</td><td>-0.636</td><td>7</td><td>34</td><td>0.680</td><td>25</td></tr>
+<tr><td>23.600</td><td>6.570</td><td>25.000</td><td>10.000</td><td>-0.482</td><td>7</td><td>33</td><td>0.400</td><td>25</td></tr>
+<tr><td>23.400</td><td>5.401</td><td>23.000</td><td>7.000</td><td>0.113</td><td>15</td><td>33</td><td>0.600</td><td>25</td></tr>
+<tr><td>23.200</td><td>6.519</td><td>25.000</td><td>10.000</td><td>-0.102</td><td>11</td><td>35</td><td>0.800</td><td>25</td></tr>
+<tr><td>22.400</td><td>6.564</td><td>23.000</td><td>6.000</td><td>-0.593</td><td>8</td><td>34</td><td>1.600</td><td>25</td></tr>
+<tr><td>23.640</td><td>5.866</td><td>23.000</td><td>6.000</td><td>-0.065</td><td>11</td><td>33</td><td>0.360</td><td>25</td></tr>
+<tr><td>22.920</td><td>5.729</td><td>23.000</td><td>6.000</td><td>-0.431</td><td>9</td><td>33</td><td>1.080</td><td>25</td></tr>
+<tr><td>23.720</td><td>6.181</td><td>24.000</td><td>8.000</td><td>0.146</td><td>13</td><td>34</td><td>0.280</td><td>25</td></tr>
+<tr><td>25.080</td><td>5.758</td><td>25.000</td><td>7.000</td><td>-0.456</td><td>13</td><td>35</td><td>1.080</td><td>25</td></tr>
+<tr><td>24.440</td><td>5.731</td><td>25.000</td><td>6.000</td><td>-0.626</td><td>10</td><td>35</td><td>0.440</td><td>25</td></tr>
+</tbody>
+</table>
+<p class="note">Each row summarizes one independently drawn sample of size 25 from the SWLS population (scores 5–35). The |x̄ − μ| column shows how far the sample mean is from the population mean (μ = 24). Values are reported to three decimals.</p>
+<table class="data">
+<caption>Representativeness &amp; CLT (Cumulative Sample Means)</caption>
+<thead>
+<tr><th scope="col">Number of Samples</th><th scope="col">Mean of Means</th><th scope="col">Standard Error</th><th scope="col">Skewness of Means</th><th scope="col">Best |x̄ − μ|</th><th scope="col">Worst |x̄ − μ|</th><th scope="col">Sample Size</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>23.480</td><td>0.000</td><td>NaN</td><td>0.520</td><td>0.520</td><td>25</td></tr>
+<tr><td>2</td><td>24.260</td><td>1.103</td><td>NaN</td><td>0.520</td><td>1.040</td><td>25</td></tr>
+<tr><td>3</td><td>24.293</td><td>0.782</td><td>-0.381</td><td>0.360</td><td>1.040</td><td>25</td></tr>
+<tr><td>4</td><td>23.900</td><td>1.013</td><td>-0.089</td><td>0.360</td><td>1.280</td><td>25</td></tr>
+<tr><td>5</td><td>24.168</td><td>1.063</td><td>-0.507</td><td>0.360</td><td>1.280</td><td>25</td></tr>
+<tr><td>6</td><td>23.813</td><td>1.288</td><td>-0.282</td><td>0.360</td><td>1.960</td><td>25</td></tr>
+<tr><td>7</td><td>23.851</td><td>1.180</td><td>-0.418</td><td>0.080</td><td>1.960</td><td>25</td></tr>
+<tr><td>8</td><td>24.105</td><td>1.307</td><td>-0.326</td><td>0.080</td><td>1.960</td><td>25</td></tr>
+<tr><td>9</td><td>24.000</td><td>1.262</td><td>-0.051</td><td>0.080</td><td>1.960</td><td>25</td></tr>
+<tr><td>10</td><td>23.944</td><td>1.203</td><td>0.110</td><td>0.080</td><td>1.960</td><td>25</td></tr>
+<tr><td>20</td><td>23.830</td><td>1.358</td><td>0.471</td><td>0.080</td><td>2.440</td><td>25</td></tr>
+<tr><td>30</td><td>23.996</td><td>1.218</td><td>0.281</td><td>0.040</td><td>2.440</td><td>25</td></tr>
+<tr><td>40</td><td>24.045</td><td>1.183</td><td>0.270</td><td>0.000</td><td>2.440</td><td>25</td></tr>
+<tr><td>50</td><td>24.142</td><td>1.263</td><td>0.288</td><td>0.000</td><td>3.240</td><td>25</td></tr>
+<tr><td>60</td><td>24.031</td><td>1.214</td><td>0.405</td><td>0.000</td><td>3.240</td><td>25</td></tr>
+<tr><td>70</td><td>24.056</td><td>1.212</td><td>0.384</td><td>0.000</td><td>3.240</td><td>25</td></tr>
+<tr><td>80</td><td>24.091</td><td>1.190</td><td>0.325</td><td>0.000</td><td>3.240</td><td>25</td></tr>
+<tr><td>90</td><td>24.040</td><td>1.157</td><td>0.392</td><td>0.000</td><td>3.240</td><td>25</td></tr>
+<tr><td>100</td><td>24.041</td><td>1.158</td><td>0.427</td><td>0.000</td><td>3.240</td><td>25</td></tr>
+<tr><td>200</td><td>24.123</td><td>1.128</td><td>-0.045</td><td>0.000</td><td>3.360</td><td>25</td></tr>
+<tr><td>300</td><td>24.093</td><td>1.134</td><td>-0.103</td><td>0.000</td><td>3.360</td><td>25</td></tr>
+<tr><td>400</td><td>24.025</td><td>1.139</td><td>-0.118</td><td>0.000</td><td>3.520</td><td>25</td></tr>
+<tr><td>500</td><td>23.969</td><td>1.147</td><td>-0.115</td><td>0.000</td><td>4.000</td><td>25</td></tr>
+<tr><td>600</td><td>23.956</td><td>1.158</td><td>-0.103</td><td>0.000</td><td>4.000</td><td>25</td></tr>
+<tr><td>700</td><td>23.965</td><td>1.162</td><td>-0.064</td><td>0.000</td><td>4.000</td><td>25</td></tr>
+<tr><td>800</td><td>23.975</td><td>1.181</td><td>-0.053</td><td>0.000</td><td>4.000</td><td>25</td></tr>
+<tr><td>900</td><td>23.979</td><td>1.176</td><td>-0.093</td><td>0.000</td><td>4.000</td><td>25</td></tr>
+<tr><td>1,000</td><td>23.994</td><td>1.185</td><td>-0.084</td><td>0.000</td><td>4.000</td><td>25</td></tr>
+</tbody>
+</table>
+<p class="note">Cumulative results after each of the first 10 samples, then every 10 through 100, and every 100 through 1,000. “Best |x̄ − μ|” is the smallest absolute deviation from the population mean (μ = 24) observed so far; “Worst |x̄ − μ|” is the largest.</p>
+</section>
+<section class="size" aria-labelledby="size-100-h2">
+<h2 id="size-100-h2">Size 100</h2>
+<table class="data">
+<caption>A Sampling of Ten Samples</caption>
+<thead>
+<tr><th scope="col">Mean</th><th scope="col">Stdev</th><th scope="col">Median</th><th scope="col">IQR</th><th scope="col">Skewness</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">|x̄ − μ|</th><th scope="col">Size</th></tr>
+</thead>
+<tbody>
+<tr><td>23.850</td><td>6.051</td><td>24.000</td><td>8.500</td><td>-0.205</td><td>10</td><td>34</td><td>0.150</td><td>100</td></tr>
+<tr><td>23.970</td><td>5.702</td><td>24.000</td><td>8.250</td><td>-0.031</td><td>10</td><td>35</td><td>0.030</td><td>100</td></tr>
+<tr><td>24.490</td><td>5.580</td><td>24.000</td><td>9.000</td><td>0.056</td><td>12</td><td>35</td><td>0.490</td><td>100</td></tr>
+<tr><td>23.300</td><td>5.766</td><td>24.000</td><td>6.250</td><td>-0.451</td><td>7</td><td>35</td><td>0.700</td><td>100</td></tr>
+<tr><td>24.100</td><td>5.519</td><td>24.000</td><td>8.000</td><td>-0.104</td><td>11</td><td>34</td><td>0.100</td><td>100</td></tr>
+<tr><td>23.690</td><td>5.844</td><td>24.000</td><td>9.000</td><td>-0.230</td><td>10</td><td>35</td><td>0.310</td><td>100</td></tr>
+<tr><td>23.210</td><td>6.456</td><td>23.000</td><td>8.000</td><td>-0.483</td><td>6</td><td>34</td><td>0.790</td><td>100</td></tr>
+<tr><td>23.420</td><td>6.611</td><td>23.000</td><td>11.250</td><td>-0.150</td><td>6</td><td>34</td><td>0.580</td><td>100</td></tr>
+<tr><td>24.500</td><td>5.344</td><td>25.000</td><td>7.000</td><td>-0.391</td><td>12</td><td>34</td><td>0.500</td><td>100</td></tr>
+<tr><td>24.650</td><td>6.267</td><td>25.000</td><td>8.250</td><td>-0.230</td><td>9</td><td>35</td><td>0.650</td><td>100</td></tr>
+</tbody>
+</table>
+<p class="note">Each row summarizes one independently drawn sample of size 100 from the SWLS population (scores 5–35). The |x̄ − μ| column shows how far the sample mean is from the population mean (μ = 24). Values are reported to three decimals.</p>
+<table class="data">
+<caption>Representativeness &amp; CLT (Cumulative Sample Means)</caption>
+<thead>
+<tr><th scope="col">Number of Samples</th><th scope="col">Mean of Means</th><th scope="col">Standard Error</th><th scope="col">Skewness of Means</th><th scope="col">Best |x̄ − μ|</th><th scope="col">Worst |x̄ − μ|</th><th scope="col">Sample Size</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>24.710</td><td>0.000</td><td>NaN</td><td>0.710</td><td>0.710</td><td>100</td></tr>
+<tr><td>2</td><td>24.110</td><td>0.849</td><td>NaN</td><td>0.490</td><td>0.710</td><td>100</td></tr>
+<tr><td>3</td><td>23.847</td><td>0.754</td><td>1.609</td><td>0.490</td><td>0.710</td><td>100</td></tr>
+<tr><td>4</td><td>24.007</td><td>0.694</td><td>0.022</td><td>0.490</td><td>0.710</td><td>100</td></tr>
+<tr><td>5</td><td>23.732</td><td>0.861</td><td>-0.031</td><td>0.490</td><td>1.370</td><td>100</td></tr>
+<tr><td>6</td><td>23.705</td><td>0.773</td><td>0.123</td><td>0.430</td><td>1.370</td><td>100</td></tr>
+<tr><td>7</td><td>23.721</td><td>0.707</td><td>0.029</td><td>0.180</td><td>1.370</td><td>100</td></tr>
+<tr><td>8</td><td>23.840</td><td>0.735</td><td>-0.222</td><td>0.180</td><td>1.370</td><td>100</td></tr>
+<tr><td>9</td><td>23.933</td><td>0.743</td><td>-0.437</td><td>0.180</td><td>1.370</td><td>100</td></tr>
+<tr><td>10</td><td>23.933</td><td>0.700</td><td>-0.449</td><td>0.070</td><td>1.370</td><td>100</td></tr>
+<tr><td>20</td><td>23.996</td><td>0.607</td><td>-0.240</td><td>0.060</td><td>1.370</td><td>100</td></tr>
+<tr><td>30</td><td>24.141</td><td>0.657</td><td>0.283</td><td>0.040</td><td>1.860</td><td>100</td></tr>
+<tr><td>40</td><td>24.140</td><td>0.608</td><td>0.224</td><td>0.020</td><td>1.860</td><td>100</td></tr>
+<tr><td>50</td><td>24.105</td><td>0.606</td><td>0.008</td><td>0.020</td><td>1.860</td><td>100</td></tr>
+<tr><td>60</td><td>24.089</td><td>0.610</td><td>0.096</td><td>0.020</td><td>1.860</td><td>100</td></tr>
+<tr><td>70</td><td>24.075</td><td>0.587</td><td>0.113</td><td>0.020</td><td>1.860</td><td>100</td></tr>
+<tr><td>80</td><td>24.040</td><td>0.584</td><td>0.122</td><td>0.020</td><td>1.860</td><td>100</td></tr>
+<tr><td>90</td><td>24.031</td><td>0.576</td><td>0.096</td><td>0.020</td><td>1.860</td><td>100</td></tr>
+<tr><td>100</td><td>24.046</td><td>0.571</td><td>0.081</td><td>0.020</td><td>1.860</td><td>100</td></tr>
+<tr><td>200</td><td>24.034</td><td>0.576</td><td>0.161</td><td>0.010</td><td>1.860</td><td>100</td></tr>
+<tr><td>300</td><td>24.032</td><td>0.591</td><td>0.121</td><td>0.010</td><td>1.860</td><td>100</td></tr>
+<tr><td>400</td><td>24.027</td><td>0.607</td><td>-0.021</td><td>0.010</td><td>1.880</td><td>100</td></tr>
+<tr><td>500</td><td>24.010</td><td>0.601</td><td>-0.037</td><td>0.000</td><td>1.880</td><td>100</td></tr>
+<tr><td>600</td><td>24.022</td><td>0.591</td><td>-0.039</td><td>0.000</td><td>1.880</td><td>100</td></tr>
+<tr><td>700</td><td>24.023</td><td>0.591</td><td>-0.000</td><td>0.000</td><td>1.880</td><td>100</td></tr>
+<tr><td>800</td><td>24.029</td><td>0.606</td><td>-0.039</td><td>0.000</td><td>1.880</td><td>100</td></tr>
+<tr><td>900</td><td>24.024</td><td>0.615</td><td>-0.018</td><td>0.000</td><td>1.880</td><td>100</td></tr>
+<tr><td>1,000</td><td>24.023</td><td>0.609</td><td>-0.019</td><td>0.000</td><td>1.880</td><td>100</td></tr>
+</tbody>
+</table>
+<p class="note">Cumulative results after each of the first 10 samples, then every 10 through 100, and every 100 through 1,000. “Best |x̄ − μ|” is the smallest absolute deviation from the population mean (μ = 24) observed so far; “Worst |x̄ − μ|” is the largest.</p>
+</section>
+<section class="size" aria-labelledby="size-1000-h2">
+<h2 id="size-1000-h2">Size 1000</h2>
+<table class="data">
+<caption>A Sampling of Ten Samples</caption>
+<thead>
+<tr><th scope="col">Mean</th><th scope="col">Stdev</th><th scope="col">Median</th><th scope="col">IQR</th><th scope="col">Skewness</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">|x̄ − μ|</th><th scope="col">Size</th></tr>
+</thead>
+<tbody>
+<tr><td>23.937</td><td>6.094</td><td>24.000</td><td>9.000</td><td>-0.371</td><td>5</td><td>35</td><td>0.063</td><td>1,000</td></tr>
+<tr><td>23.989</td><td>5.824</td><td>24.000</td><td>8.000</td><td>-0.311</td><td>5</td><td>35</td><td>0.011</td><td>1,000</td></tr>
+<tr><td>24.193</td><td>5.840</td><td>24.000</td><td>9.000</td><td>-0.353</td><td>6</td><td>35</td><td>0.193</td><td>1,000</td></tr>
+<tr><td>24.058</td><td>6.102</td><td>24.000</td><td>9.000</td><td>-0.388</td><td>6</td><td>35</td><td>0.058</td><td>1,000</td></tr>
+<tr><td>23.907</td><td>5.940</td><td>24.000</td><td>8.000</td><td>-0.407</td><td>6</td><td>35</td><td>0.093</td><td>1,000</td></tr>
+<tr><td>24.082</td><td>5.974</td><td>25.000</td><td>9.000</td><td>-0.436</td><td>6</td><td>35</td><td>0.082</td><td>1,000</td></tr>
+<tr><td>23.959</td><td>6.237</td><td>25.000</td><td>9.000</td><td>-0.426</td><td>5</td><td>35</td><td>0.041</td><td>1,000</td></tr>
+<tr><td>24.173</td><td>6.068</td><td>24.000</td><td>9.000</td><td>-0.314</td><td>6</td><td>35</td><td>0.173</td><td>1,000</td></tr>
+<tr><td>23.883</td><td>6.121</td><td>24.000</td><td>9.000</td><td>-0.312</td><td>5</td><td>35</td><td>0.117</td><td>1,000</td></tr>
+<tr><td>24.277</td><td>6.005</td><td>25.000</td><td>8.000</td><td>-0.406</td><td>5</td><td>35</td><td>0.277</td><td>1,000</td></tr>
+</tbody>
+</table>
+<p class="note">Each row summarizes one independently drawn sample of size 1,000 from the SWLS population (scores 5–35). The |x̄ − μ| column shows how far the sample mean is from the population mean (μ = 24). Values are reported to three decimals.</p>
+<table class="data">
+<caption>Representativeness &amp; CLT (Cumulative Sample Means)</caption>
+<thead>
+<tr><th scope="col">Number of Samples</th><th scope="col">Mean of Means</th><th scope="col">Standard Error</th><th scope="col">Skewness of Means</th><th scope="col">Best |x̄ − μ|</th><th scope="col">Worst |x̄ − μ|</th><th scope="col">Sample Size</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>23.906</td><td>0.000</td><td>NaN</td><td>0.094</td><td>0.094</td><td>1,000</td></tr>
+<tr><td>2</td><td>23.852</td><td>0.076</td><td>NaN</td><td>0.094</td><td>0.202</td><td>1,000</td></tr>
+<tr><td>3</td><td>23.857</td><td>0.055</td><td>-0.795</td><td>0.094</td><td>0.202</td><td>1,000</td></tr>
+<tr><td>4</td><td>23.930</td><td>0.154</td><td>1.494</td><td>0.094</td><td>0.202</td><td>1,000</td></tr>
+<tr><td>5</td><td>23.928</td><td>0.133</td><td>1.527</td><td>0.082</td><td>0.202</td><td>1,000</td></tr>
+<tr><td>6</td><td>23.884</td><td>0.160</td><td>0.590</td><td>0.082</td><td>0.333</td><td>1,000</td></tr>
+<tr><td>7</td><td>23.903</td><td>0.154</td><td>0.140</td><td>0.017</td><td>0.333</td><td>1,000</td></tr>
+<tr><td>8</td><td>23.913</td><td>0.145</td><td>-0.102</td><td>0.017</td><td>0.333</td><td>1,000</td></tr>
+<tr><td>9</td><td>23.927</td><td>0.142</td><td>-0.361</td><td>0.017</td><td>0.333</td><td>1,000</td></tr>
+<tr><td>10</td><td>23.925</td><td>0.134</td><td>-0.304</td><td>0.017</td><td>0.333</td><td>1,000</td></tr>
+<tr><td>20</td><td>23.954</td><td>0.150</td><td>0.088</td><td>0.017</td><td>0.333</td><td>1,000</td></tr>
+<tr><td>30</td><td>23.980</td><td>0.164</td><td>-0.141</td><td>0.017</td><td>0.333</td><td>1,000</td></tr>
+<tr><td>40</td><td>23.997</td><td>0.166</td><td>0.046</td><td>0.013</td><td>0.382</td><td>1,000</td></tr>
+<tr><td>50</td><td>23.997</td><td>0.173</td><td>0.063</td><td>0.013</td><td>0.382</td><td>1,000</td></tr>
+<tr><td>60</td><td>24.002</td><td>0.175</td><td>-0.026</td><td>0.013</td><td>0.382</td><td>1,000</td></tr>
+<tr><td>70</td><td>23.991</td><td>0.173</td><td>0.052</td><td>0.013</td><td>0.382</td><td>1,000</td></tr>
+<tr><td>80</td><td>24.001</td><td>0.173</td><td>0.061</td><td>0.013</td><td>0.382</td><td>1,000</td></tr>
+<tr><td>90</td><td>24.007</td><td>0.168</td><td>0.001</td><td>0.011</td><td>0.382</td><td>1,000</td></tr>
+<tr><td>100</td><td>24.000</td><td>0.170</td><td>0.039</td><td>0.011</td><td>0.382</td><td>1,000</td></tr>
+<tr><td>200</td><td>24.011</td><td>0.178</td><td>-0.064</td><td>0.002</td><td>0.455</td><td>1,000</td></tr>
+<tr><td>300</td><td>24.007</td><td>0.178</td><td>0.048</td><td>0.001</td><td>0.476</td><td>1,000</td></tr>
+<tr><td>400</td><td>24.001</td><td>0.181</td><td>0.123</td><td>0.000</td><td>0.586</td><td>1,000</td></tr>
+<tr><td>500</td><td>24.004</td><td>0.183</td><td>0.003</td><td>0.000</td><td>0.586</td><td>1,000</td></tr>
+<tr><td>600</td><td>23.998</td><td>0.186</td><td>-0.006</td><td>0.000</td><td>0.586</td><td>1,000</td></tr>
+<tr><td>700</td><td>23.995</td><td>0.189</td><td>0.051</td><td>0.000</td><td>0.644</td><td>1,000</td></tr>
+<tr><td>800</td><td>24.001</td><td>0.189</td><td>0.022</td><td>0.000</td><td>0.644</td><td>1,000</td></tr>
+<tr><td>900</td><td>24.003</td><td>0.187</td><td>0.026</td><td>0.000</td><td>0.644</td><td>1,000</td></tr>
+<tr><td>1,000</td><td>24.001</td><td>0.186</td><td>0.048</td><td>0.000</td><td>0.644</td><td>1,000</td></tr>
+</tbody>
+</table>
+<p class="note">Cumulative results after each of the first 10 samples, then every 10 through 100, and every 100 through 1,000. “Best |x̄ − μ|” is the smallest absolute deviation from the population mean (μ = 24) observed so far; “Worst |x̄ − μ|” is the largest.</p>
+</section>
+
+<section aria-labelledby="methodology-h1">
+  <h1 id="methodology-h1">Methodology for Generating Values</h1>
+  <p><strong>Population.</strong> SWLS scores are integers from 5 to 35. We simulate a truncated normal so that the <em>truncated</em> population has mean μ = 24 and SD = 6. We solve for parameters (μ<sub>sim</sub>, σ<sub>sim</sub>) of an underlying normal and truncate to [5,35].</p>
+  <p><strong>Sampling.</strong> Each sample of size n is drawn independently with the same truncation and integer rounding used in the app.</p>
+  <p><strong>Statistics.</strong> Per-sample: Stdev is the sample SD (n−1); skewness is m<sub>3</sub>/n divided by SD³ (uncorrected). For the cumulative table (sample means), skewness is the bias‑corrected estimator. Median and IQR use linear interpolation (Hyndman–Fan Type 7) when needed. Standard Error is the sample SD of sample means.</p>
+</section>
+
+
+</main>
+<footer>
+  <p>Generated for instructional accessibility. Headings and tables are structured for efficient screen-reader navigation.</p>
+</footer>
+</body>
+</html>
